@@ -4,6 +4,8 @@ import org.springframework.stereotype.Service;
 import shopping_assistant.backend.model.Category;
 import shopping_assistant.backend.repository.CategoryRepository;
 
+import java.util.List;
+
 @Service
 public class CategoryService {
 
@@ -19,5 +21,9 @@ public class CategoryService {
         }
         Category category = new Category(name);
         return categoryRepository.save(category);
+    }
+
+    public List<Category> getAllCategories() {
+        return categoryRepository.findAll();
     }
 }

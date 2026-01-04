@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import shopping_assistant.backend.model.Category;
 import shopping_assistant.backend.service.CategoryService;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -18,6 +19,13 @@ public class CategoryController {
     public CategoryController(CategoryService categoryService) {
         this.categoryService = categoryService;
     }
+
+    @GetMapping
+    public ResponseEntity<List<Category>> getAllCategories() {
+        List<Category> categories = categoryService.getAllCategories();
+        return ResponseEntity.ok(categories);
+    }
+
     @PostMapping("/register")
     public ResponseEntity<?> registerCategory(@RequestBody Category category) {
 
