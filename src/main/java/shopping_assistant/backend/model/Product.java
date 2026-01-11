@@ -28,6 +28,9 @@ public class Product {
     @JoinColumn(name = "category_id")
     private Category category;
 
+    @Column
+    private String imageUrl; // URL or path to product image
+
     // Constructors
     public Product() {}
 
@@ -37,6 +40,15 @@ public class Product {
         this.price = price;
         this.quantity = quantity;
         this.category = category;
+    }
+
+    public Product(String name, String description, Double price, Integer quantity, Category category, String imageUrl) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.quantity = quantity;
+        this.category = category;
+        this.imageUrl = imageUrl;
     }
 
     // Getters and setters
@@ -86,6 +98,14 @@ public class Product {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }
 

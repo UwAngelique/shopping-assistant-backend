@@ -28,18 +28,39 @@ public class User {
     @Column
     private String address;
 
+    @Column(nullable = false)
+    private String role; // SELLER or BUYER (default: BUYER)
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "employer_id")
+    @JsonIgnoreProperties({"password", "employerId", "employeeRole", "createdAt"})
+    private User employer; // If set, this user is an employee of the employer
+
+    @Column(name = "employee_role")
+    private String employeeRole; // OWNER, MANAGER, or STAFF (only set if employee)
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     // Constructors
     public User() {
         this.createdAt = LocalDateTime.now();
+        this.role = "BUYER";
     }
 
     public User(String email, String password, String name) {
         this.email = email;
         this.password = password;
         this.name = name;
+        this.createdAt = LocalDateTime.now();
+        this.role = "BUYER";
+    }
+
+    public User(String email, String password, String name, String role) {
+        this.email = email;
+        this.password = password;
+        this.name = name;
+        this.role = role != null ? role : "BUYER";
         this.createdAt = LocalDateTime.now();
     }
 
@@ -92,12 +113,46 @@ public class User {
         this.address = address;
     }
 
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role != null ? role : "BUYER";
+    }
+
+    public User getEmployer() {
+        return employer;
+    }
+
+    public void setEmployer(User employer) {
+        this.employer = employer;
+    }
+
+    public String getEmployeeRole() {
+        return employeeRole;
+    }
+
+    public void setEmployeeRole(String employeeRole) {
+        this.employeeRole = employeeRole;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    // Helper method to check if user is an employee
+    public boolean isEmployee() {
+        return employer != null;
+    }
+
+    // Helper method to check if user is seller or employee
+    public boolean canAccessSellerDashboard() {
+        return "SELLER".equals(role) || isEmployee();
     }
 }
 

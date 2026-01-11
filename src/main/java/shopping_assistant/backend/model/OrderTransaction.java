@@ -27,7 +27,13 @@ public class OrderTransaction {
     private Double totalAmount;
 
     @Column
-    private String status; // PENDING, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+    private String status; // OPEN, CONFIRMED, SHIPPED, DELIVERED, CANCELLED
+
+    @Column(name = "payment_status")
+    private String paymentStatus; // PENDING, PAID, FAILED, REFUNDED
+
+    @Column(name = "is_paid")
+    private Boolean isPaid; // true if payment is completed
 
     @Column
     private String shippingAddress;
@@ -45,7 +51,9 @@ public class OrderTransaction {
     // Constructors
     public OrderTransaction() {
         this.createdAt = LocalDateTime.now();
-        this.status = "PENDING";
+        this.status = "OPEN";
+        this.paymentStatus = "PENDING";
+        this.isPaid = false;
     }
 
     public OrderTransaction(User user, String orderNumber, Double totalAmount) {
@@ -53,7 +61,9 @@ public class OrderTransaction {
         this.orderNumber = orderNumber;
         this.totalAmount = totalAmount;
         this.createdAt = LocalDateTime.now();
-        this.status = "PENDING";
+        this.status = "OPEN";
+        this.paymentStatus = "PENDING";
+        this.isPaid = false;
     }
 
     // Getters and setters
@@ -95,6 +105,27 @@ public class OrderTransaction {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public Boolean getIsPaid() {
+        return isPaid != null ? isPaid : false;
+    }
+
+    public void setIsPaid(Boolean isPaid) {
+        this.isPaid = isPaid != null ? isPaid : false;
+        if (this.isPaid) {
+            this.paymentStatus = "PAID";
+        } else if (this.paymentStatus == null || this.paymentStatus.equals("PAID")) {
+            this.paymentStatus = "PENDING";
+        }
     }
 
     public String getShippingAddress() {

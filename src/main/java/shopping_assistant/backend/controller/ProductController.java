@@ -26,10 +26,25 @@ public class ProductController {
         return ResponseEntity.ok(products);
     }
 
+    // GET - Read one
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getProductById(@PathVariable Long id) {
+        try {
+            return productService.getProductById(id)
+                    .<ResponseEntity<?>>map(ResponseEntity::ok)
+                    .orElse(ResponseEntity
+                            .status(HttpStatus.NOT_FOUND)
+                            .body(Map.of("error", "Product not found")));
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to fetch product"));
+        }
+    }
+
+    // POST - Create
     @PostMapping("/add")
     public ResponseEntity<?> addProduct(@RequestBody ProductRequest request) {
-
-        // Basic validation
         if (request.getName() == null || request.getName().trim().isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -54,7 +69,8 @@ public class ProductController {
                     request.getDescription(),
                     request.getPrice(),
                     request.getQuantity(),
-                    request.getCategoryId()
+                    request.getCategoryId(),
+                    request.getImageUrl()
             );
 
             return ResponseEntity
@@ -63,7 +79,44 @@ public class ProductController {
                             "message", "Product added to stock successfully",
                             "product", savedProduct
                     ));
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
 
+    // PUT - Update
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody ProductRequest request) {
+        try {
+            Product updatedProduct = productService.updateProduct(
+                    id,
+                    request.getName(),
+                    request.getDescription(),
+                    request.getPrice(),
+                    request.getQuantity(),
+                    request.getCategoryId(),
+                    request.getImageUrl()
+            );
+
+            return ResponseEntity.ok(Map.of(
+                    "message", "Product updated successfully",
+                    "product", updatedProduct
+            ));
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // DELETE - Delete
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
+        try {
+            productService.deleteProduct(id);
+            return ResponseEntity.ok(Map.of("message", "Product deleted successfully"));
         } catch (RuntimeException e) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
@@ -78,6 +131,7 @@ public class ProductController {
         private Double price;
         private Integer quantity;
         private Long categoryId;
+        private String imageUrl;
 
         // Getters and setters
         public String getName() {
@@ -118,6 +172,14 @@ public class ProductController {
 
         public void setCategoryId(Long categoryId) {
             this.categoryId = categoryId;
+        }
+
+        public String getImageUrl() {
+            return imageUrl;
+        }
+
+        public void setImageUrl(String imageUrl) {
+            this.imageUrl = imageUrl;
         }
     }
 }

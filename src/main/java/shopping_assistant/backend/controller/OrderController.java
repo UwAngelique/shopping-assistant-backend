@@ -88,6 +88,84 @@ public class OrderController {
         }
     }
 
+    // Get all orders (for seller dashboard)
+    @GetMapping("/all")
+    public ResponseEntity<?> getAllOrders() {
+        try {
+            List<OrderTransaction> orders = orderService.getAllOrders();
+            return ResponseEntity.ok(orders);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to fetch orders"));
+        }
+    }
+
+    // Update order status
+    @PutMapping("/{id}/status")
+    public ResponseEntity<?> updateOrderStatus(@PathVariable Long id, @RequestBody Map<String, String> request) {
+        String status = request.get("status");
+        if (status == null || status.trim().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Status is required"));
+        }
+
+        try {
+            OrderTransaction order = orderService.updateOrderStatus(id, status);
+            return ResponseEntity.ok(Map.of(
+                    "message", "Order status updated successfully",
+                    "order", order
+            ));
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // Update payment status
+    @PutMapping("/{id}/payment")
+    public ResponseEntity<?> updatePaymentStatus(@PathVariable Long id, @RequestBody PaymentStatusRequest request) {
+        try {
+            OrderTransaction order = orderService.updatePaymentStatus(
+                    id,
+                    request.getIsPaid(),
+                    request.getPaymentStatus()
+            );
+            return ResponseEntity.ok(Map.of(
+                    "message", "Payment status updated successfully",
+                    "order", order
+            ));
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // Inner class for payment status request
+    public static class PaymentStatusRequest {
+        private Boolean isPaid;
+        private String paymentStatus;
+
+        public Boolean getIsPaid() {
+            return isPaid;
+        }
+
+        public void setIsPaid(Boolean isPaid) {
+            this.isPaid = isPaid;
+        }
+
+        public String getPaymentStatus() {
+            return paymentStatus;
+        }
+
+        public void setPaymentStatus(String paymentStatus) {
+            this.paymentStatus = paymentStatus;
+        }
+    }
+
     // Request class
     public static class OrderRequest {
         private Long userId;

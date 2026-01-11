@@ -43,16 +43,12 @@ public class UserController {
             User user = userService.registerUser(
                     request.getEmail(),
                     request.getPassword(),
-                    request.getName()
+                    request.getName(),
+                    request.getRole() != null ? request.getRole() : "BUYER"
             );
 
             // Don't send password back
-            UserResponse response = new UserResponse();
-            response.setId(user.getId());
-            response.setEmail(user.getEmail());
-            response.setName(user.getName());
-            response.setPhone(user.getPhone());
-            response.setAddress(user.getAddress());
+            UserResponse response = createUserResponse(user);
 
             return ResponseEntity
                     .status(HttpStatus.CREATED)
@@ -85,12 +81,7 @@ public class UserController {
             User user = userService.loginUser(request.getEmail(), request.getPassword());
 
             // Don't send password back
-            UserResponse response = new UserResponse();
-            response.setId(user.getId());
-            response.setEmail(user.getEmail());
-            response.setName(user.getName());
-            response.setPhone(user.getPhone());
-            response.setAddress(user.getAddress());
+            UserResponse response = createUserResponse(user);
 
             return ResponseEntity.ok(Map.of(
                     "message", "Login successful",
@@ -110,6 +101,7 @@ public class UserController {
         private String name;
         private String phone;
         private String address;
+        private String role;
 
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
@@ -121,6 +113,8 @@ public class UserController {
         public void setPhone(String phone) { this.phone = phone; }
         public String getAddress() { return address; }
         public void setAddress(String address) { this.address = address; }
+        public String getRole() { return role; }
+        public void setRole(String role) { this.role = role; }
     }
 
     public static class LoginRequest {
@@ -139,6 +133,9 @@ public class UserController {
         private String name;
         private String phone;
         private String address;
+        private String role;
+        private String employeeRole;
+        private UserResponse employer;
 
         public Long getId() { return id; }
         public void setId(Long id) { this.id = id; }
@@ -150,6 +147,32 @@ public class UserController {
         public void setPhone(String phone) { this.phone = phone; }
         public String getAddress() { return address; }
         public void setAddress(String address) { this.address = address; }
+        public String getRole() { return role; }
+        public void setRole(String role) { this.role = role; }
+        public String getEmployeeRole() { return employeeRole; }
+        public void setEmployeeRole(String employeeRole) { this.employeeRole = employeeRole; }
+        public UserResponse getEmployer() { return employer; }
+        public void setEmployer(UserResponse employer) { this.employer = employer; }
+    }
+
+    // Helper method to create user response without sensitive data
+    private UserResponse createUserResponse(User user) {
+        UserResponse response = new UserResponse();
+        response.setId(user.getId());
+        response.setEmail(user.getEmail());
+        response.setName(user.getName());
+        response.setPhone(user.getPhone());
+        response.setAddress(user.getAddress());
+        response.setRole(user.getRole());
+        response.setEmployeeRole(user.getEmployeeRole());
+        if (user.getEmployer() != null) {
+            UserResponse employerResponse = new UserResponse();
+            employerResponse.setId(user.getEmployer().getId());
+            employerResponse.setName(user.getEmployer().getName());
+            employerResponse.setEmail(user.getEmployer().getEmail());
+            response.setEmployer(employerResponse);
+        }
+        return response;
     }
 }
 

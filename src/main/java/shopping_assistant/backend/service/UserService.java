@@ -15,7 +15,7 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public User registerUser(String email, String password, String name) {
+    public User registerUser(String email, String password, String name, String role) {
         if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email already exists");
         }
@@ -32,8 +32,29 @@ public class UserService {
             throw new RuntimeException("Name is required");
         }
 
-        User user = new User(email.trim().toLowerCase(), password.trim(), name.trim());
+        // Validate role - during registration, ONLY BUYER is allowed
+        // Sellers are added via direct database insert (SQL query)
+        // Employees are added by sellers through the employee management system
+        if (role == null || role.trim().isEmpty()) {
+            role = "BUYER";
+        } else {
+            role = role.toUpperCase();
+            // Reject SELLER role during registration
+            if ("SELLER".equals(role)) {
+                throw new RuntimeException("Registration is only for buyers. Sellers are added by administrators via database.");
+            }
+            if (!role.equals("BUYER")) {
+                throw new RuntimeException("Invalid role. Registration is only for buyers. Role must be BUYER.");
+            }
+        }
+
+        User user = new User(email.trim().toLowerCase(), password.trim(), name.trim(), role);
         return userRepository.save(user);
+    }
+
+    // For backward compatibility
+    public User registerUser(String email, String password, String name) {
+        return registerUser(email, password, name, "BUYER");
     }
 
     public User loginUser(String email, String password) {

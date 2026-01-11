@@ -15,10 +15,17 @@ public class Category {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @Column(name = "image_url", length = 1000)
+    private String imageUrl;
+
     // Constructors
     public Category() {}
     public Category(String name) {
         this.name = name;
+    }
+    public Category(String name, String imageUrl) {
+        this.name = name;
+        this.imageUrl = imageUrl;
     }
 
     // Getters and setters
@@ -27,4 +34,7 @@ public class Category {
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }
