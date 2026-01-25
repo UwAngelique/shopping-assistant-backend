@@ -3,17 +3,21 @@ package shopping_assistant.backend.service;
 import org.springframework.stereotype.Service;
 import shopping_assistant.backend.model.Category;
 import shopping_assistant.backend.repository.CategoryRepository;
+import shopping_assistant.backend.repository.ProductRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
         this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
     }
 
     // Create
@@ -28,6 +32,17 @@ public class CategoryService {
     // Read
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
+    }
+
+    // Get categories that have at least one product
+    public List<Category> getCategoriesWithProducts() {
+        List<Category> allCategories = categoryRepository.findAll();
+        return allCategories.stream()
+                .filter(category -> {
+                    List<shopping_assistant.backend.model.Product> products = productRepository.findByCategoryId(category.getId());
+                    return products != null && !products.isEmpty();
+                })
+                .collect(Collectors.toList());
     }
 
     public Optional<Category> getCategoryById(Long id) {

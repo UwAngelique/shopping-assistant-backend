@@ -22,10 +22,19 @@ public class OrderController {
 
     @PostMapping("/create")
     public ResponseEntity<?> createOrder(@RequestBody OrderRequest request) {
+        // Validate that either userId or guest info is provided
         if (request.getUserId() == null) {
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "User ID is required"));
+            // Guest checkout - validate guest fields
+            if (request.getGuestEmail() == null || request.getGuestEmail().trim().isEmpty()) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("error", "Email is required for guest checkout"));
+            }
+            if (request.getGuestName() == null || request.getGuestName().trim().isEmpty()) {
+                return ResponseEntity
+                        .status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("error", "Name is required for guest checkout"));
+            }
         }
 
         if (request.getItems() == null || request.getItems().isEmpty()) {
@@ -34,7 +43,13 @@ public class OrderController {
                     .body(Map.of("error", "Order items are required"));
         }
 
-        if (request.getShippingAddress() == null || request.getShippingAddress().trim().isEmpty()) {
+        // Use shippingAddress from request, or fall back to guestAddress for guest checkout
+        String shippingAddress = request.getShippingAddress();
+        if ((shippingAddress == null || shippingAddress.trim().isEmpty()) && request.getGuestAddress() != null) {
+            shippingAddress = request.getGuestAddress();
+        }
+
+        if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", "Shipping address is required"));
@@ -44,8 +59,12 @@ public class OrderController {
             OrderTransaction order = orderService.createOrder(
                     request.getUserId(),
                     request.getItems(),
-                    request.getShippingAddress(),
-                    request.getPhone()
+                    shippingAddress,
+                    request.getPhone(),
+                    request.getPaymentMethod(),
+                    request.getGuestName(),
+                    request.getGuestEmail(),
+                    request.getGuestAddress()
             );
 
             return ResponseEntity
@@ -172,6 +191,11 @@ public class OrderController {
         private List<OrderService.OrderItemRequest> items;
         private String shippingAddress;
         private String phone;
+        private String paymentMethod;
+        // Guest checkout fields
+        private String guestName;
+        private String guestEmail;
+        private String guestAddress;
 
         public Long getUserId() { return userId; }
         public void setUserId(Long userId) { this.userId = userId; }
@@ -181,6 +205,14 @@ public class OrderController {
         public void setShippingAddress(String shippingAddress) { this.shippingAddress = shippingAddress; }
         public String getPhone() { return phone; }
         public void setPhone(String phone) { this.phone = phone; }
+        public String getPaymentMethod() { return paymentMethod; }
+        public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+        public String getGuestName() { return guestName; }
+        public void setGuestName(String guestName) { this.guestName = guestName; }
+        public String getGuestEmail() { return guestEmail; }
+        public void setGuestEmail(String guestEmail) { this.guestEmail = guestEmail; }
+        public String getGuestAddress() { return guestAddress; }
+        public void setGuestAddress(String guestAddress) { this.guestAddress = guestAddress; }
     }
 }
 

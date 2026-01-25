@@ -31,6 +31,9 @@ public class Product {
     @Column
     private String imageUrl; // URL or path to product image
 
+    @Column(name = "featured")
+    private Boolean featured; // Whether product is featured on homepage
+
     // Constructors
     public Product() {}
 
@@ -106,6 +109,14 @@ public class Product {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public Boolean getFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(Boolean featured) {
+        this.featured = featured != null ? featured : false;
     }
 }
 

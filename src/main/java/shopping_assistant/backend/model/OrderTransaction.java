@@ -41,6 +41,9 @@ public class OrderTransaction {
     @Column
     private String phone;
 
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod; // MOMO_CODE, MTN_NUMBER, TIGO_NUMBER, AIRTEL_NUMBER, ON_DELIVERY
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -142,6 +145,14 @@ public class OrderTransaction {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 
     public LocalDateTime getCreatedAt() {

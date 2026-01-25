@@ -27,6 +27,13 @@ public class CategoryController {
         return ResponseEntity.ok(categories);
     }
 
+    // GET - Get categories that have products
+    @GetMapping("/with-products")
+    public ResponseEntity<List<Category>> getCategoriesWithProducts() {
+        List<Category> categories = categoryService.getCategoriesWithProducts();
+        return ResponseEntity.ok(categories);
+    }
+
     // GET - Read one
     @GetMapping("/{id}")
     public ResponseEntity<?> getCategoryById(@PathVariable Long id) {

@@ -26,6 +26,13 @@ public class ProductController {
         return ResponseEntity.ok(products);
     }
 
+    // GET - Get featured products
+    @GetMapping("/featured")
+    public ResponseEntity<List<Product>> getFeaturedProducts() {
+        List<Product> products = productService.getFeaturedProducts();
+        return ResponseEntity.ok(products);
+    }
+
     // GET - Read one
     @GetMapping("/{id}")
     public ResponseEntity<?> getProductById(@PathVariable Long id) {
@@ -70,13 +77,20 @@ public class ProductController {
                     request.getPrice(),
                     request.getQuantity(),
                     request.getCategoryId(),
-                    request.getImageUrl()
+                    request.getImageUrl(),
+                    request.getFeatured() != null ? request.getFeatured() : false
             );
 
+            // Check if product was updated (stock added) or newly created
+            List<Product> existingProducts = productService.getAllProducts().stream()
+                .filter(p -> p.getName().equalsIgnoreCase(request.getName().trim()))
+                .toList();
+            boolean wasUpdated = existingProducts.size() == 1 && existingProducts.get(0).getId().equals(savedProduct.getId());
+            
             return ResponseEntity
                     .status(HttpStatus.CREATED)
                     .body(Map.of(
-                            "message", "Product added to stock successfully",
+                            "message", wasUpdated ? "Stock added to existing product successfully" : "Product created successfully",
                             "product", savedProduct
                     ));
         } catch (RuntimeException e) {
@@ -97,11 +111,35 @@ public class ProductController {
                     request.getPrice(),
                     request.getQuantity(),
                     request.getCategoryId(),
-                    request.getImageUrl()
+                    request.getImageUrl(),
+                    request.getFeatured()
             );
 
             return ResponseEntity.ok(Map.of(
                     "message", "Product updated successfully",
+                    "product", updatedProduct
+            ));
+        } catch (RuntimeException e) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // PUT - Add stock to existing product
+    @PutMapping("/{id}/add-stock")
+    public ResponseEntity<?> addStock(@PathVariable Long id, @RequestBody Map<String, Integer> request) {
+        Integer quantityToAdd = request.get("quantity");
+        if (quantityToAdd == null || quantityToAdd < 0) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Quantity to add must be 0 or greater"));
+        }
+
+        try {
+            Product updatedProduct = productService.addStock(id, quantityToAdd);
+            return ResponseEntity.ok(Map.of(
+                    "message", "Stock added successfully",
                     "product", updatedProduct
             ));
         } catch (RuntimeException e) {
@@ -132,6 +170,7 @@ public class ProductController {
         private Integer quantity;
         private Long categoryId;
         private String imageUrl;
+        private Boolean featured;
 
         // Getters and setters
         public String getName() {
@@ -180,6 +219,14 @@ public class ProductController {
 
         public void setImageUrl(String imageUrl) {
             this.imageUrl = imageUrl;
+        }
+
+        public Boolean getFeatured() {
+            return featured;
+        }
+
+        public void setFeatured(Boolean featured) {
+            this.featured = featured;
         }
     }
 }
