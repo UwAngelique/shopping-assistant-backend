@@ -44,7 +44,8 @@ public class UserController {
                     request.getEmail(),
                     request.getPassword(),
                     request.getName(),
-                    request.getRole() != null ? request.getRole() : "BUYER"
+                    request.getRole() != null ? request.getRole() : "BUYER",
+                    request.getReferralCode()
             );
 
             // Don't send password back
@@ -102,6 +103,7 @@ public class UserController {
         private String phone;
         private String address;
         private String role;
+        private String referralCode; // Optional: ref code from link e.g. ?ref=SHOP-ABC123
 
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
@@ -115,6 +117,8 @@ public class UserController {
         public void setAddress(String address) { this.address = address; }
         public String getRole() { return role; }
         public void setRole(String role) { this.role = role; }
+        public String getReferralCode() { return referralCode; }
+        public void setReferralCode(String referralCode) { this.referralCode = referralCode; }
     }
 
     public static class LoginRequest {
@@ -135,6 +139,7 @@ public class UserController {
         private String address;
         private String role;
         private String employeeRole;
+        private String referralCode;
         private UserResponse employer;
 
         public Long getId() { return id; }
@@ -151,6 +156,8 @@ public class UserController {
         public void setRole(String role) { this.role = role; }
         public String getEmployeeRole() { return employeeRole; }
         public void setEmployeeRole(String employeeRole) { this.employeeRole = employeeRole; }
+        public String getReferralCode() { return referralCode; }
+        public void setReferralCode(String referralCode) { this.referralCode = referralCode; }
         public UserResponse getEmployer() { return employer; }
         public void setEmployer(UserResponse employer) { this.employer = employer; }
     }
@@ -165,6 +172,7 @@ public class UserController {
         response.setAddress(user.getAddress());
         response.setRole(user.getRole());
         response.setEmployeeRole(user.getEmployeeRole());
+        response.setReferralCode(user.getReferralCode());
         if (user.getEmployer() != null) {
             UserResponse employerResponse = new UserResponse();
             employerResponse.setId(user.getEmployer().getId());

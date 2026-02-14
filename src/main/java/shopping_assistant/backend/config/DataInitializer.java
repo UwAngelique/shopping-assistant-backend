@@ -40,7 +40,8 @@ public class DataInitializer {
                 new SiteSettings("instagram_url", "", true),
                 new SiteSettings("show_about_us", "true", true),
                 new SiteSettings("show_contact_us", "true", true),
-                new SiteSettings("show_connect_with_us", "true", true)
+                new SiteSettings("show_connect_with_us", "true", true),
+                new SiteSettings("referral_commission_percent", "10", true)
             );
 
             // Check and create each setting if it doesn't exist

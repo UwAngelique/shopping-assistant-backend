@@ -39,6 +39,14 @@ public class User {
     @Column(name = "employee_role")
     private String employeeRole; // OWNER, MANAGER, or STAFF (only set if employee)
 
+    @Column(name = "referral_code", unique = true)
+    private String referralCode; // Unique code for this user to share (e.g. SHOP-ABC12)
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "referred_by_id")
+    @JsonIgnoreProperties({"password", "employer", "employeeRole", "createdAt", "referredBy"})
+    private User referredBy; // Set when user signed up via someone's referral link
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
@@ -135,6 +143,22 @@ public class User {
 
     public void setEmployeeRole(String employeeRole) {
         this.employeeRole = employeeRole;
+    }
+
+    public String getReferralCode() {
+        return referralCode;
+    }
+
+    public void setReferralCode(String referralCode) {
+        this.referralCode = referralCode;
+    }
+
+    public User getReferredBy() {
+        return referredBy;
+    }
+
+    public void setReferredBy(User referredBy) {
+        this.referredBy = referredBy;
     }
 
     public LocalDateTime getCreatedAt() {

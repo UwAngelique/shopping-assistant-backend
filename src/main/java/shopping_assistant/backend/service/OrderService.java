@@ -22,11 +22,13 @@ public class OrderService {
     private final OrderTransactionRepository orderTransactionRepository;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
+    private final ReferralService referralService;
 
-    public OrderService(OrderTransactionRepository orderTransactionRepository, UserRepository userRepository, ProductRepository productRepository) {
+    public OrderService(OrderTransactionRepository orderTransactionRepository, UserRepository userRepository, ProductRepository productRepository, ReferralService referralService) {
         this.orderTransactionRepository = orderTransactionRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
+        this.referralService = referralService;
     }
 
     public OrderTransaction createOrder(Long userId, List<OrderItemRequest> items, String shippingAddress, String phone) {
@@ -251,7 +253,11 @@ public class OrderService {
             order.setPaymentStatus(paymentStatus.toUpperCase());
         }
 
-        return orderTransactionRepository.save(order);
+        order = orderTransactionRepository.save(order);
+        if (Boolean.TRUE.equals(order.getIsPaid()) && "PAID".equals(order.getPaymentStatus())) {
+            referralService.recordEarningForOrder(order);
+        }
+        return order;
     }
 
     // Get all orders (for seller dashboard)

@@ -16,6 +16,10 @@ public class UserService {
     }
 
     public User registerUser(String email, String password, String name, String role) {
+        return registerUser(email, password, name, role, null);
+    }
+
+    public User registerUser(String email, String password, String name, String role, String referralCode) {
         if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email already exists");
         }
@@ -33,13 +37,10 @@ public class UserService {
         }
 
         // Validate role - during registration, ONLY BUYER is allowed
-        // Sellers are added via direct database insert (SQL query)
-        // Employees are added by sellers through the employee management system
         if (role == null || role.trim().isEmpty()) {
             role = "BUYER";
         } else {
             role = role.toUpperCase();
-            // Reject SELLER role during registration
             if ("SELLER".equals(role)) {
                 throw new RuntimeException("Registration is only for buyers. Sellers are added by administrators via database.");
             }
@@ -49,12 +50,14 @@ public class UserService {
         }
 
         User user = new User(email.trim().toLowerCase(), password.trim(), name.trim(), role);
+        if (referralCode != null && !referralCode.trim().isEmpty()) {
+            userRepository.findByReferralCode(referralCode.trim().toUpperCase()).ifPresent(user::setReferredBy);
+        }
         return userRepository.save(user);
     }
 
-    // For backward compatibility
     public User registerUser(String email, String password, String name) {
-        return registerUser(email, password, name, "BUYER");
+        return registerUser(email, password, name, "BUYER", null);
     }
 
     public User loginUser(String email, String password) {
